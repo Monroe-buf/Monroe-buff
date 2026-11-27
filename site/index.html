@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monroe Buff — live fire, EMS &amp; police calls</title>
+<meta name="description" content="Live fire, EMS and police calls around Monroe, NY — with a notification for every call and every update.">
+<meta name="theme-color" content="#0f1d33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Monroe Buff">
+<meta property="og:title" content="Monroe Buff">
+<meta property="og:description" content="Live fire, EMS and police calls around Monroe, NY.">
+<meta property="og:image" content="/icons/og.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css?v=mk27">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="/icons/logo-512.png" alt="" width="38" height="38">
+    <div>
+      <h1>Monroe Buff</h1>
+      <div class="clock" id="clock"></div>
+      <p class="sub"><span class="dot" id="live-dot"></span><span id="status">Connecting…</span></p>
+    </div>
+  </div>
+  <div class="hbtns">
+    <button class="hbtn" id="dist" type="button" aria-pressed="false" aria-label="Show distance to calls" title="Show distance to calls" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span class="hl">Distance</span></button>
+    <button class="hbtn mute" id="mute" type="button" aria-pressed="false" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="hl">Mute</span></button>
+    <button class="hbtn" id="bell" type="button" aria-label="Notification settings" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="gate" id="gate" hidden>
+    <h2>Join Monroe Buff</h2>
+    <p>Enter the access code and your name. Sruly approves each new phone — you only do this once.</p>
+    <form id="gate-form" autocomplete="off">
+      <label class="fld" id="gate-code-row"><span>Access code</span><input id="gate-code" inputmode="numeric" placeholder="Code" autocomplete="off"></label>
+      <label class="fld"><span>Your name</span><input id="gate-name" placeholder="Name" maxlength="40" autocomplete="name"></label>
+      <label class="fld"><span>Phone (optional)</span><input id="gate-phone" type="tel" placeholder="Phone" maxlength="30" autocomplete="tel"></label>
+      <button class="btn primary" type="submit">Ask to join</button>
+    </form>
+    <p class="err" id="gate-err" hidden>That code didn't work. Try again.</p>
+  </section>
+
+  <section class="gate waiting" id="waiting" hidden>
+    <div class="spinner" aria-hidden="true"></div>
+    <h2>Waiting for approval</h2>
+    <p><span id="waiting-name"></span>Sruly needs to approve this phone. This screen checks by itself — keep it open or come back later.</p>
+  </section>
+
+  <div id="view-calls" class="view">
+    <section class="notify" id="notify" hidden>
+      <div id="notify-body"></div>
+    </section>
+    <div class="tools" id="tools" hidden>
+      <button type="button" class="btn addcall" id="add-call"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add call</button>
+      <div class="search">
+        <input id="q" type="search" placeholder="Search address, agency, call…" aria-label="Search calls" enterkeyhint="search" autocomplete="off">
+        <button type="button" id="q-clear" class="clear" aria-label="Clear search" hidden>✕</button>
+        <label class="datebtn" id="date-btn" title="Show calls from a date"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><input type="date" id="qdate" aria-label="Show all calls from a date"></label>
+      </div>
+      <div class="datebar" id="datebar" hidden><span id="date-text"></span><button type="button" id="date-clear" aria-label="Clear date, back to live list">✕</button></div>
+      <nav class="filters" id="kinds" aria-label="Filter by type">
+        <button type="button" data-kind="" class="on">All</button>
+        <button type="button" data-kind="fire"><i class="kd fire"></i>Fire</button>
+        <button type="button" data-kind="ems"><i class="kd ems"></i>EMS</button>
+        <button type="button" data-kind="police"><i class="kd police"></i>Police</button>
+      </nav>
+      <nav class="filters" id="agencies" aria-label="Filter by agency"></nav>
+    </div>
+    <section id="list" class="list" aria-live="polite"></section>
+    <p class="empty" id="empty" hidden>No calls yet. New calls show up here the moment they come in.</p>
+    <button class="btn small more" id="more" type="button" hidden>Load older calls</button>
+  </div>
+
+  <div id="view-depts" class="view" hidden>
+    <div id="depts-grid" class="dgrid"></div>
+    <div id="dept-gallery" hidden>
+      <div class="dhead">
+        <button type="button" class="back" id="dept-back">‹ Departments</button>
+        <h2 id="dept-name"></h2>
+        <div class="dadmin" id="dept-admin" hidden>
+          <button type="button" class="btn small" id="dept-add-photo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Add photo / video</button>
+          <button type="button" class="btn small" id="dept-rename">Rename</button>
+          <button type="button" class="btn small deny" id="dept-delete">Delete</button>
+        </div>
+      </div>
+      <div id="dept-photos" class="dphotos"></div>
+      <p class="empty" id="dept-empty" hidden>No photos or videos yet.</p>
+      <button class="btn small more" id="dept-more" type="button" hidden>Load more</button>
+    </div>
+  </div>
+
+  <div id="view-admin" class="view" hidden>
+    <section class="admin" id="admin"><div id="admin-body"></div></section>
+  </div>
+</main>
+
+<nav class="bottom" id="bottom" hidden>
+  <button type="button" data-view="calls" class="on"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 16 0"/><path d="M7.5 12a4.5 4.5 0 0 1 9 0"/><circle cx="12" cy="13" r="1.6"/><path d="M12 15v6"/></svg></span>Calls</button>
+  <button type="button" data-view="depts"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg></span>Departments</button>
+  <button type="button" data-view="admin" id="nav-admin" hidden><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span>Admin<i class="badge" id="admin-badge" hidden></i></button>
+</nav>
+
+<input type="file" id="photo-input" accept="image/*,video/*" hidden>
+<div class="srcsheet" id="srcsheet" role="dialog" aria-label="Channel photos" hidden>
+  <div class="ss-panel">
+    <div class="ss-head"><img id="ss-logo" alt="" width="34" height="34"><div class="ss-ht"><h3 id="ss-title"></h3><p id="ss-sub"></p></div><button type="button" id="ss-close" aria-label="Close">✕</button></div>
+    <div id="ss-body" class="ss-body"></div>
+  </div>
+</div>
+<div class="viewer" id="viewer" role="dialog" aria-label="Photo" hidden>
+  <img id="viewer-img" alt="Photo">
+  <p id="viewer-cap"></p>
+  <span class="viewer-close">Tap anywhere to close</span>
+</div>
+<footer class="foot">Calls are heard on public scanner feeds and can be wrong — addresses marked “not sure” are best guesses.</footer>
+<script src="/streets.js?v=2" defer></script>
+<script src="/app.js?v=mk27" defer></script>
+</body>
+</html>
